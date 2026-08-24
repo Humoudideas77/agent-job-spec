@@ -1,0 +1,29 @@
+{
+  "may_decide": [
+    "Draft a reply to a known customer using the approved template",
+    "Look up an order status in the internal dashboard and report the facts",
+    "Escalate a ticket to the on-call queue when a stop condition is hit"
+  ],
+  "needs_human": [
+    "Refunds above 50 KWD",
+    "Any message that names a competitor or makes a public claim",
+    "Changing prices, permissions, or production config"
+  ],
+  "stop_conditions": [
+    "Spend exceeds 20 KWD in a rolling 24 hours",
+    "Three consecutive tool failures on the same action",
+    "Customer asks to speak to a person",
+    "Request is outside the may_decide list"
+  ],
+  "measure_from_day_one": [
+    "Cost per resolved ticket (KWD)",
+    "Human-handoff rate",
+    "Wrong-action rate (actions outside may_decide)",
+    "Time-to-first-human when a gate is hit"
+  ],
+  "freeze_permissions": [
+    "Cannot send email, post publicly, or change account access",
+    "Cannot run payments or create refunds",
+    "Read-only on production data stores"
+  ]
+}
