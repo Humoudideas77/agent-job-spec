@@ -16,6 +16,12 @@ Write this before the agent gets production access.
 - Any message that names a competitor or makes a public claim
 - Changing prices, permissions, or production config
 
+## Exception register
+
+- Refund request above the limit -> owner: Support lead; deadline: same business day; fallback: manual refund form
+- Customer message names a competitor -> owner: Founder; deadline: 4 working hours; fallback: hold the reply, send nothing
+- Tool fails three times on the same action -> owner: On-call engineer; deadline: 1 hour; fallback: manual ticket handling
+
 ## Stop conditions
 
 - Spend exceeds 20 KWD in a rolling 24 hours
@@ -29,6 +35,8 @@ Write this before the agent gets production access.
 - Human-handoff rate
 - Wrong-action rate (actions outside may_decide)
 - Time-to-first-human when a gate is hit
+- Exception rate (exceptions / total actions)
+- Median exception-owner decision time
 
 ## Freeze permissions (week one)
 
