@@ -42,6 +42,9 @@ class AgentJobTests(unittest.TestCase):
             {
                 "may_decide": ["a"],
                 "needs_human": ["b"],
+                "exception_register": [
+                    "x -> owner: A; deadline: same day; fallback: manual"
+                ],
                 "stop_conditions": ["c"],
                 "measure_from_day_one": ["d"],
                 "freeze_permissions": [],
@@ -52,6 +55,30 @@ class AgentJobTests(unittest.TestCase):
             md.replace("- a", "- different"), encoding="utf-8"
         )
         self.assertEqual(agent_job.cmd_check(self.tmp), 1)
+
+    def test_check_fails_when_exception_has_no_named_owner(self):
+        agent_job.write_pair(
+            self.tmp,
+            {
+                "may_decide": ["a"],
+                "needs_human": ["b"],
+                "exception_register": ["something odd happens"],
+                "stop_conditions": ["c"],
+                "measure_from_day_one": ["d"],
+                "freeze_permissions": [],
+            },
+        )
+        self.assertEqual(agent_job.cmd_check(self.tmp), 1)
+
+    def test_exception_register_validation(self):
+        good = {
+            "exception_register": [
+                "x -> owner: A; deadline: same day; fallback: manual"
+            ]
+        }
+        bad = {"exception_register": ["x -> owner: A"]}
+        self.assertEqual(agent_job.invalid_exception_items(good), [])
+        self.assertEqual(len(agent_job.invalid_exception_items(bad)), 1)
 
     def test_missing_files_fail(self):
         self.assertEqual(agent_job.cmd_check(self.tmp), 1)
