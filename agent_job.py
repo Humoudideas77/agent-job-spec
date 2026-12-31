@@ -15,6 +15,7 @@ from pathlib import Path
 REQUIRED = (
     "may_decide",
     "needs_human",
+    "exception_register",
     "stop_conditions",
     "measure_from_day_one",
 )
@@ -24,6 +25,7 @@ ALL_FIELDS = REQUIRED + OPTIONAL
 MD_HEADINGS = {
     "may_decide": "May decide",
     "needs_human": "Needs a human",
+    "exception_register": "Exception register",
     "stop_conditions": "Stop conditions",
     "measure_from_day_one": "Measure from day one",
     "freeze_permissions": "Freeze permissions (week one)",
@@ -121,6 +123,23 @@ def cmd_init(directory: Path) -> int:
     return 0
 
 
+EXCEPTION_MARKERS = ("owner:", "deadline:", "fallback:")
+
+
+def invalid_exception_items(spec: dict) -> list:
+    """Each exception needs a named owner, a decision deadline, and a fallback.
+
+    Format: "exception -> owner: Name; deadline: same day; fallback: manual path"
+    An unnamed human is where week-one agents go to wait.
+    """
+    invalid = []
+    for item in spec.get("exception_register") or []:
+        lowered = item.lower()
+        if any(marker not in lowered for marker in EXCEPTION_MARKERS):
+            invalid.append(item)
+    return invalid
+
+
 def missing_fields(spec: dict) -> list:
     missing = []
     for key in REQUIRED:
@@ -165,13 +184,22 @@ def cmd_check(directory: Path) -> int:
     for key in missing_fields(json_spec):
         errors.append(f"{key} is empty — write at least one item before production")
 
+    for item in invalid_exception_items(json_spec):
+        errors.append(
+            "exception_register item needs owner:, deadline:, and fallback: "
+            f"(got {item!r})"
+        )
+
     if errors:
         print("FAIL: agent job is not production-ready", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print("PASS: boundaries, human gates, stop conditions, and day-one metrics are written.")
+    print(
+        "PASS: boundaries, human gates, exception register, stop conditions, "
+        "and day-one metrics are written."
+    )
     if not json_spec.get("freeze_permissions"):
         print("note: freeze_permissions is empty (optional, recommended for week one)")
     return 0

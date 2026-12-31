@@ -24,7 +24,7 @@ python3 agent_job.py init
 python3 agent_job.py check
 ```
 
-`check` exits `0` when the four required lists are non-empty and the markdown matches the JSON. Empty template fails. Wire it as a CI step before the agent gets production access.
+`check` exits `0` when the five required lists are non-empty and the markdown matches the JSON. Empty template fails. Wire it as a CI step before the agent gets production access.
 
 Filled example (no files to invent):
 
@@ -38,8 +38,9 @@ python3 agent_job.py check examples
 | --- | --- |
 | `may_decide` | Decisions the agent may make without a human |
 | `needs_human` | Decisions that always need a human |
+| `exception_register` | One line per exception: `exception -> owner: Name; deadline: when; fallback: manual path`. No named owner, no production — سجل الاستثناءات: سمِّ صاحب القرار ومهلته والمسار البديل قبل البدء |
 | `stop_conditions` | Kill criteria: spend, error rate, out-of-scope action |
-| `measure_from_day_one` | Metrics from the first production run, including cost-per-outcome |
+| `measure_from_day_one` | Metrics from the first production run, including cost-per-outcome, exception rate, and median exception-owner decision time |
 
 `freeze_permissions` is optional and recommended for week one: permissions that stay frozen until the measurements exist.
 
